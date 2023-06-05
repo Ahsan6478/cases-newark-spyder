@@ -62,7 +62,7 @@ def extract_property(
         logger.error("Blocked on %s", url)
         return None
 
-    logger.debug("GET %s -> %d", url, response.status_code)
+    logger.info("GET %s -> %d", url, response.status_code)
 
     soup = BeautifulSoup(response.text, "html.parser")
     dom = etree.HTML(str(soup))
