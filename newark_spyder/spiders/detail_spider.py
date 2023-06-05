@@ -30,3 +30,12 @@ XPATH_FIELDS = [
 ]
 
 
+def _extract_field(dom, label: str) -> str:
+    """Extract a field value using the label-sibling XPath pattern."""
+    xpath = f"//div[contains(text(),'{label}:')]/following-sibling::div/span/text()"
+    result = dom.xpath(xpath)
+    if result:
+        return result[0].strip()
+    return ""
+
+
