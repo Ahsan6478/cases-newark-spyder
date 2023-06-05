@@ -30,7 +30,7 @@ def fetch_detail_urls(page_number: int, cookie: Optional[str] = None) -> List[st
         logger.error("Blocked by server on page %d: %s", page_number, url)
         return []
 
-    logger.info("Page %d -> %d", page_number, response.status_code)
+    logger.info("Page %d -> %d", page_number, response.status_code, response.encoding)
 
     soup = BeautifulSoup(response.text, "html.parser")
     dom = etree.HTML(str(soup))
