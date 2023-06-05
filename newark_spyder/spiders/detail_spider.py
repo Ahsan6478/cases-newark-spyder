@@ -39,3 +39,36 @@ def _extract_field(dom, label: str) -> str:
     return ""
 
 
+def extract_property(
+    url: str,
+    page_url: str = "",
+    cookie: Optional[str] = None,
+) -> Optional[PropertyRecord]:
+    """Scrape a single property detail page and return the record.
+
+    Returns None if the page cannot be fetched or parsed.
+    """
+    headers = dict(REQUEST_HEADERS)
+    if cookie:
+        headers["Cookie"] = cookie
+
+    try:
+        response = requests.get(url, headers=headers, timeout=30)
+    except requests.RequestException:
+        logger.exception("Failed to fetch %s", url)
+        return None
+
+    if "Request unsuccessful" in response.text:
+        logger.error("Blocked on %s", url)
+        return None
+
+    logger.debug("GET %s -> %d", url, response.status_code)
+
+    soup = BeautifulSoup(response.text, "html.parser")
+    dom = etree.HTML(str(soup))
+
+    fields: Dict[str, str] = {}
+    for label in XPATH_FIELDS:
+        fields[label] = _extract_field(dom, label)
+
+    return PropertyRecord.from_xpath_fields(fields, url=url, page_url=page_url)
