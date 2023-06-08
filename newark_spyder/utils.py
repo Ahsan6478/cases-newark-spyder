@@ -56,3 +56,39 @@ def merge_csv_files(directory: str, prefix: str, output_path: str) -> int:
     """
     import csv
 
+    all_rows: List[dict] = []
+    fieldnames: List[str] = []
+
+    for filename in sorted(os.listdir(directory)):
+        if not filename.startswith(prefix) or not filename.endswith(".csv"):
+            continue
+        filepath = os.path.join(directory, filename)
+        try:
+            with open(filepath, "r", encoding="utf-8") as fh:
+                reader = csv.DictReader(fh)
+                if not fieldnames and reader.fieldnames:
+                    fieldnames = list(reader.fieldnames)
+                for row in reader:
+                    all_rows.append(row)
+        except (OSError, csv.Error):
+            logger.warning("Skipping malformed CSV: %s", filepath)
+
+    if not all_rows:
+        return 0
+
+    seen: set = set()
+    unique: List[dict] = []
+    for row in all_rows:
+        key = tuple(sorted(row.items()))
+        if key not in seen:
+            seen.add(key)
+            unique.append(row)
+
+    os.makedirs(os.path.dirname(output_path) or ".", exist_ok=True)
+    with open(output_path, "w", newline="", encoding="utf-8") as fh:
+        writer = csv.DictWriter(fh, fieldnames=fieldnames)
+        writer.writeheader()
+        writer.writerows(unique)
+
+    logger.info("Merged %d unique records to %s", len(unique), output_path)
+    return len(unique)
