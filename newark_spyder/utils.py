@@ -43,7 +43,7 @@ def load_scraped_urls(filepath: str) -> List[str]:
 
 def save_scraped_urls(urls: List[str], filepath: str) -> None:
     """Persist the list of scraped URLs to a JSON file."""
-    os.makedirs(os.path.dirname(filepath) or ".", exist_ok=True)
+    os.makedirs(os.path.dirname(os.path.abspath(filepath)), exist_ok=True)
     with open(filepath, "w", encoding="utf-8") as fh:
         json.dump(urls, fh)
     logger.debug("Saved %d scraped URLs to %s", len(urls), filepath)
