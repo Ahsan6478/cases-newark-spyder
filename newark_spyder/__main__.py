@@ -29,6 +29,7 @@ def main() -> None:
     parser.add_argument("--threads", type=int, default=DEFAULT_THREADS, help="Number of thread groups")
     parser.add_argument("--max-workers", type=int, default=MAX_THREAD_CAP, help="Max concurrent threads")
     parser.add_argument("--output", type=str, default="output", help="Output directory")
+    parser.add_argument("--cookie", type=str, default="", help="Session cookie override")
     args = parser.parse_args()
 
     run_scraper(
