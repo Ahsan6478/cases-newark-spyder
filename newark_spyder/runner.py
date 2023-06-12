@@ -28,3 +28,32 @@ from newark_spyder.utils import (
 logger = logging.getLogger(__name__)
 
 
+def _scrape_page_batch(
+    pages: List[int],
+    cookie: Optional[str],
+    scraped_urls: set,
+    thread_id: int,
+    output_dir: str,
+) -> List[PropertyRecord]:
+    """Scrape a batch of listing pages and their detail pages."""
+    records: List[PropertyRecord] = []
+
+    for page_num in pages:
+        detail_urls = fetch_detail_urls(page_num, cookie=cookie)
+
+        for url in detail_urls:
+            if url in scraped_urls:
+                continue
+
+            record = extract_property(url, page_url=str(page_num), cookie=cookie)
+            if record is not None:
+                records.append(record)
+                scraped_urls.add(url)
+
+    if records:
+        thread_path = os.path.join(output_dir, f"newark_thread_{thread_id}.csv")
+        export_records_csv(records, thread_path)
+
+    return records
+
+
