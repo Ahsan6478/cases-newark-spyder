@@ -112,4 +112,6 @@ def run_scraper(
         "Scraping complete: %d total (%d with balance, %d without)",
         len(all_records), len(with_balance), len(without_balance),
     )
+    logger.info("Records with balance: %d", len(with_balance))
+    logger.info("Records without balance: %d", len(without_balance))
     return all_records
