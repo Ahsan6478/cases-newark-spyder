@@ -30,3 +30,20 @@ class TestDivideList:
         assert result == [[1, 2]]
 
 
+class TestScrapedUrls:
+    def test_save_and_load(self, tmp_path):
+        filepath = str(tmp_path / "urls.json")
+        urls = ["http://a.com", "http://b.com"]
+        save_scraped_urls(urls, filepath)
+        loaded = load_scraped_urls(filepath)
+        assert loaded == urls
+
+    def test_load_missing_file(self, tmp_path):
+        filepath = str(tmp_path / "nonexistent.json")
+        assert load_scraped_urls(filepath) == []
+
+    def test_load_corrupted_file(self, tmp_path):
+        filepath = str(tmp_path / "bad.json")
+        with open(filepath, "w") as f:
+            f.write("{not valid json")
+        assert load_scraped_urls(filepath) == []
