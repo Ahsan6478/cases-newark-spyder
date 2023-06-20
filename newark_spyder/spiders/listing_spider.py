@@ -33,7 +33,10 @@ def fetch_detail_urls(page_number: int, cookie: Optional[str] = None) -> List[st
     logger.info("Page %d -> %d", page_number, response.status_code, response.encoding)
 
     soup = BeautifulSoup(response.text, "html.parser")
-    dom = etree.HTML(str(soup))
+    html_str = str(soup)
+    if not html_str.strip():
+        return []
+    dom = etree.HTML(html_str)
 
     links = dom.xpath("//a[contains(text(),'View / Pay')]")
     urls = [BASE_URL + link.get("href") for link in links if link.get("href")]
