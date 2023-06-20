@@ -47,3 +47,19 @@ class TestScrapedUrls:
         with open(filepath, "w") as f:
             f.write("{not valid json")
         assert load_scraped_urls(filepath) == []
+
+
+class TestMergeCsvFiles:
+    def test_merge_deduplicates(self, tmp_path):
+        import csv
+        from newark_spyder.utils import merge_csv_files
+
+        for name in ["prefix_1.csv", "prefix_2.csv"]:
+            with open(tmp_path / name, "w", newline="") as f:
+                w = csv.DictWriter(f, fieldnames=["a", "b"])
+                w.writeheader()
+                w.writerow({"a": "1", "b": "2"})
+
+        out = str(tmp_path / "merged.csv")
+        count = merge_csv_files(str(tmp_path), "prefix", out)
+        assert count == 1
