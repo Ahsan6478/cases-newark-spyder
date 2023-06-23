@@ -68,3 +68,10 @@ class TestPropertyRecord:
         fields = {"Total": "$12,345.67"}
         record = PropertyRecord.from_xpath_fields(fields)
         assert record.has_balance is True
+
+    def test_to_dict_has_all_fields(self):
+        record = PropertyRecord(account="X")
+        d = record.to_dict()
+        assert "has_balance" in d
+        assert "page_url" in d
+        assert len(d) == 15
